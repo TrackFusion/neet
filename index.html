@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a2540" />
+  <title>NEET CBT – Advanced Test Series</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Chart.js for analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 1 – DASHBOARD / HOME
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen active">
+  <div class="dashboard-bg"></div>
+  <header class="dash-header">
+    <div class="logo">
+      <span class="logo-icon">⚗</span>
+      <div>
+        <div class="logo-title">NEETPrep Pro</div>
+        <div class="logo-sub">Advanced CBT Test Series</div>
+      </div>
+    </div>
+    <div class="dash-actions">
+      <button id="btn-dark-toggle" class="icon-btn" title="Toggle Dark Mode">🌙</button>
+      <button id="btn-settings-open" class="icon-btn" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <div class="dash-hero">
+      <h1>Ready to <em>Conquer</em> NEET?</h1>
+      <p>Adaptive mock tests · Real CBT interface · Deep analytics</p>
+    </div>
+
+    <!-- Sheet URL Input -->
+    <div class="card sheet-card">
+      <div class="card-label">📊 Google Sheets Source</div>
+      <div class="sheet-input-row">
+        <input id="sheet-url" type="text" placeholder="Paste published CSV URL or Apps Script URL…" />
+        <button id="btn-load-sheet" class="btn-primary">Load Questions</button>
+      </div>
+      <div id="sheet-status" class="sheet-status"></div>
+      <div class="sheet-hint">
+        <strong>How to publish:</strong> Google Sheets → File → Share → Publish to web → CSV → Copy link
+      </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-row" id="stats-row" style="display:none">
+      <div class="stat-card"><span class="stat-num" id="stat-bio">0</span><span class="stat-lbl">Biology</span></div>
+      <div class="stat-card"><span class="stat-num" id="stat-phy">0</span><span class="stat-lbl">Physics</span></div>
+      <div class="stat-card"><span class="stat-num" id="stat-che">0</span><span class="stat-lbl">Chemistry</span></div>
+      <div class="stat-card accent"><span class="stat-num" id="stat-total">0</span><span class="stat-lbl">Total</span></div>
+    </div>
+
+    <!-- Test Config -->
+    <div class="card config-card" id="config-card" style="display:none">
+      <div class="card-label">⚙ Test Configuration</div>
+      <div class="config-grid">
+        <label class="config-item">
+          <span>Duration (minutes)</span>
+          <input id="cfg-duration" type="number" value="200" min="30" max="300" />
+        </label>
+        <label class="config-item toggle-item">
+          <span>Negative Marking (–1)</span>
+          <div class="toggle" id="toggle-neg">
+            <input type="checkbox" id="cfg-negative" checked />
+            <span class="toggle-knob"></span>
+          </div>
+        </label>
+        <label class="config-item toggle-item">
+          <span>Shuffle Questions</span>
+          <div class="toggle" id="toggle-shuf">
+            <input type="checkbox" id="cfg-shuffle" checked />
+            <span class="toggle-knob"></span>
+          </div>
+        </label>
+        <label class="config-item toggle-item">
+          <span>Shuffle Options</span>
+          <div class="toggle">
+            <input type="checkbox" id="cfg-shuffle-opts" checked />
+            <span class="toggle-knob"></span>
+          </div>
+        </label>
+        <label class="config-item toggle-item">
+          <span>Anti-Cheat Mode</span>
+          <div class="toggle">
+            <input type="checkbox" id="cfg-anticheat" checked />
+            <span class="toggle-knob"></span>
+          </div>
+        </label>
+        <label class="config-item toggle-item">
+          <span>Sound Effects</span>
+          <div class="toggle">
+            <input type="checkbox" id="cfg-sound" />
+            <span class="toggle-knob"></span>
+          </div>
+        </label>
+      </div>
+      <div style="text-align:center;margin-top:1.5rem">
+        <button id="btn-start-exam" class="btn-start">🚀 Start Full Mock Test</button>
+      </div>
+    </div>
+
+    <!-- Use Demo Data -->
+    <div style="text-align:center;margin-top:1rem">
+      <button id="btn-demo" class="btn-ghost">✨ Try with Demo Questions (no sheet needed)</button>
+    </div>
+
+    <!-- Resume Banner -->
+    <div id="resume-banner" class="resume-banner" style="display:none">
+      <span>📌 You have an unfinished test saved</span>
+      <button id="btn-resume" class="btn-primary btn-sm">Resume →</button>
+      <button id="btn-discard" class="btn-ghost btn-sm">Discard</button>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 2 – INSTRUCTIONS
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-instructions" class="screen">
+  <div class="instr-container">
+    <div class="instr-header">
+      <div class="logo"><span class="logo-icon">⚗</span><div class="logo-title">NEET CBT 2025</div></div>
+      <div id="instr-countdown" class="countdown-badge">Starting in <span id="countdown-num">5</span>s</div>
+    </div>
+    <h2 class="instr-title">General Instructions</h2>
+    <div class="instr-body">
+      <div class="instr-section">
+        <h3>📋 Exam Pattern</h3>
+        <ul>
+          <li>Total Questions: <strong>180</strong> (Biology: 90, Physics: 45, Chemistry: 45)</li>
+          <li>Total Marks: <strong>720</strong></li>
+          <li>Duration: <strong id="instr-duration">200 minutes</strong></li>
+          <li>Marking: <strong>+4</strong> for correct · <strong>–1</strong> for wrong (if enabled)</li>
+        </ul>
+      </div>
+      <div class="instr-section">
+        <h3>🎨 Question Status Colors</h3>
+        <div class="legend-grid">
+          <div class="legend-item"><span class="q-dot answered"></span>Answered</div>
+          <div class="legend-item"><span class="q-dot not-answered"></span>Not Answered</div>
+          <div class="legend-item"><span class="q-dot marked"></span>Marked for Review</div>
+          <div class="legend-item"><span class="q-dot marked-answered"></span>Marked + Answered</div>
+          <div class="legend-item"><span class="q-dot not-visited"></span>Not Visited</div>
+        </div>
+      </div>
+      <div class="instr-section">
+        <h3>⌨ Keyboard Shortcuts</h3>
+        <div class="shortcut-grid">
+          <div class="shortcut"><kbd>→</kbd> Next Question</div>
+          <div class="shortcut"><kbd>←</kbd> Previous Question</div>
+          <div class="shortcut"><kbd>M</kbd> Mark for Review</div>
+          <div class="shortcut"><kbd>C</kbd> Clear Response</div>
+          <div class="shortcut"><kbd>S</kbd> Submit Test</div>
+          <div class="shortcut"><kbd>1–4</kbd> Select Option</div>
+        </div>
+      </div>
+      <div class="instr-section warning-section">
+        <h3>⚠ Important Rules</h3>
+        <ul>
+          <li>Do <strong>not</strong> switch tabs or minimize – anti-cheat is active</li>
+          <li>Right-click and text selection are disabled</li>
+          <li>Your progress is auto-saved every 5 seconds</li>
+          <li>The exam auto-submits when the timer ends</li>
+        </ul>
+      </div>
+    </div>
+    <div class="instr-footer">
+      <label class="check-agree">
+        <input type="checkbox" id="agree-check" />
+        I have read all instructions and agree to the exam rules
+      </label>
+      <button id="btn-begin" class="btn-start" disabled>Begin Exam →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 3 – CBT EXAM
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-exam" class="screen">
+  <!-- Top bar -->
+  <div class="exam-topbar">
+    <div class="exam-brand">⚗ NEET CBT</div>
+    <div class="exam-section-tabs" id="section-tabs"></div>
+    <div class="exam-timer-block">
+      <div class="timer-label">Time Left</div>
+      <div class="timer-display" id="timer-display">03:20:00</div>
+    </div>
+    <div class="exam-top-actions">
+      <button id="btn-calc" class="icon-btn" title="Calculator">🧮</button>
+      <button id="btn-submit-exam" class="btn-danger">Submit</button>
+    </div>
+  </div>
+
+  <!-- Main exam layout -->
+  <div class="exam-layout">
+    <!-- LEFT: Question panel -->
+    <div class="exam-question-panel">
+      <div class="q-meta-bar">
+        <span id="q-subject-tag" class="subject-tag"></span>
+        <span id="q-chapter-tag" class="chapter-tag"></span>
+        <span id="q-difficulty-tag" class="difficulty-tag"></span>
+        <span id="q-counter" class="q-counter"></span>
+      </div>
+
+      <div id="q-text" class="q-text"></div>
+      <div id="q-image-wrap" class="q-image-wrap" style="display:none">
+        <img id="q-image" src="" alt="Question Image" />
+      </div>
+
+      <div id="options-container" class="options-container"></div>
+
+      <div class="q-actions-bar">
+        <button id="btn-mark" class="btn-mark">📌 Mark for Review</button>
+        <button id="btn-clear" class="btn-clear">✕ Clear Response</button>
+        <div class="nav-btns">
+          <button id="btn-prev" class="btn-nav">← Previous</button>
+          <button id="btn-next" class="btn-nav btn-nav-primary">Next →</button>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-bar-wrap">
+        <div class="progress-labels">
+          <span id="prog-attempted">0 Attempted</span>
+          <span id="prog-remaining">0 Remaining</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Palette panel -->
+    <div class="exam-palette-panel" id="palette-panel">
+      <div class="palette-header">
+        <button id="palette-close" class="palette-close">×</button>
+        <div class="palette-title">Question Palette</div>
+      </div>
+
+      <div class="palette-legend">
+        <div class="leg"><span class="q-dot answered"></span>Answered</div>
+        <div class="leg"><span class="q-dot not-answered"></span>Not Ans</div>
+        <div class="leg"><span class="q-dot marked"></span>Review</div>
+        <div class="leg"><span class="q-dot not-visited"></span>Unvisited</div>
+      </div>
+
+      <div id="palette-sections" class="palette-sections"></div>
+
+      <div class="palette-stats">
+        <div class="pstat"><span id="ps-answered">0</span>Answered</div>
+        <div class="pstat"><span id="ps-not-answered">0</span>Not Ans</div>
+        <div class="pstat"><span id="ps-marked">0</span>Review</div>
+        <div class="pstat"><span id="ps-not-visited">0</span>Unvisited</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating palette toggle (mobile) -->
+  <button id="palette-toggle-btn" class="palette-toggle-btn">📋</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCREEN 4 – RESULT
+═══════════════════════════════════════════════════════════ -->
+<div id="screen-result" class="screen">
+  <div class="result-container">
+    <div class="result-header">
+      <div class="logo"><span class="logo-icon">⚗</span><div class="logo-title">NEETPrep Pro – Result</div></div>
+      <button id="btn-new-test" class="btn-primary">🔄 New Test</button>
+    </div>
+
+    <!-- Score card -->
+    <div class="score-hero">
+      <div class="score-circle">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#scoreGrad)" stroke-width="8"
+                  stroke-linecap="round" id="score-arc"
+                  stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                  transform="rotate(-90 60 60)"/>
+          <defs>
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d4aa"/>
+              <stop offset="100%" stop-color="#0099ff"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="score-inner">
+          <div class="score-marks" id="res-marks">0</div>
+          <div class="score-out">/ 720</div>
+        </div>
+      </div>
+      <div class="score-info">
+        <div class="score-accuracy" id="res-accuracy">0% Accuracy</div>
+        <div class="score-time" id="res-time">Time: —</div>
+        <div class="score-rank" id="res-rank"></div>
+      </div>
+    </div>
+
+    <!-- Stats grid -->
+    <div class="result-stats">
+      <div class="res-stat correct"><span id="res-correct">0</span><small>Correct</small></div>
+      <div class="res-stat wrong"><span id="res-wrong">0</span><small>Wrong</small></div>
+      <div class="res-stat skipped"><span id="res-skipped">0</span><small>Skipped</small></div>
+      <div class="res-stat total-q"><span id="res-total-q">0</span><small>Total Q</small></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Subject-wise Score</div>
+        <canvas id="chart-subject" width="300" height="200"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Performance Breakdown</div>
+        <canvas id="chart-pie" width="200" height="200"></canvas>
+      </div>
+    </div>
+
+    <!-- Chapter-wise -->
+    <div class="card" style="margin:1rem 0">
+      <div class="card-label">📚 Chapter-wise Analysis</div>
+      <div id="chapter-analysis" class="chapter-analysis"></div>
+    </div>
+
+    <!-- Review questions -->
+    <div class="card">
+      <div class="card-label">🔍 Review All Questions</div>
+      <div id="review-list" class="review-list"></div>
+    </div>
+
+    <div style="text-align:center;padding:2rem">
+      <button id="btn-print" class="btn-ghost">🖨 Print Result</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════════════ -->
+
+<!-- Submit confirm -->
+<div id="modal-submit" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon">📝</div>
+    <h3>Submit Test?</h3>
+    <div id="submit-summary" class="submit-summary"></div>
+    <div class="modal-actions">
+      <button id="modal-cancel" class="btn-ghost">Continue Exam</button>
+      <button id="modal-confirm" class="btn-danger">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Anti-cheat warning -->
+<div id="modal-cheat" class="modal-overlay">
+  <div class="modal modal-warning">
+    <div class="modal-icon">⚠️</div>
+    <h3>Tab Switch Detected!</h3>
+    <p id="cheat-msg">Switching tabs is not allowed during the exam. <strong id="cheat-count"></strong></p>
+    <button id="modal-cheat-ok" class="btn-danger">I understand, continue</button>
+  </div>
+</div>
+
+<!-- Calculator -->
+<div id="modal-calc" class="modal-overlay">
+  <div class="modal modal-calc">
+    <div class="calc-header">
+      <span>🧮 Calculator</span>
+      <button id="calc-close" class="icon-btn">×</button>
+    </div>
+    <input id="calc-display" class="calc-display" readonly value="0" />
+    <div class="calc-grid">
+      <button class="calc-btn span2" data-val="CE">CE</button>
+      <button class="calc-btn" data-val="⌫">⌫</button>
+      <button class="calc-btn op" data-val="÷">÷</button>
+      <button class="calc-btn" data-val="7">7</button>
+      <button class="calc-btn" data-val="8">8</button>
+      <button class="calc-btn" data-val="9">9</button>
+      <button class="calc-btn op" data-val="×">×</button>
+      <button class="calc-btn" data-val="4">4</button>
+      <button class="calc-btn" data-val="5">5</button>
+      <button class="calc-btn" data-val="6">6</button>
+      <button class="calc-btn op" data-val="−">−</button>
+      <button class="calc-btn" data-val="1">1</button>
+      <button class="calc-btn" data-val="2">2</button>
+      <button class="calc-btn" data-val="3">3</button>
+      <button class="calc-btn op" data-val="+">+</button>
+      <button class="calc-btn" data-val="0">0</button>
+      <button class="calc-btn" data-val=".">.</button>
+      <button class="calc-btn op" data-val="√">√</button>
+      <button class="calc-btn eq" data-val="=">=</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
